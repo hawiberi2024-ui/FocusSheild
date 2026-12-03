@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Account - FocusShield</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #e0f2fe;
+            text-align: center;
+            padding-top: 60px;
+        }
+        .account-banner {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        .account-card {
+            background-color: white;
+            width: 450px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            color: #0f172a;
+        }
+
+        input {
+            display: block;
+            width: 90%;
+            padding: 12px;
+            margin: 15px auto;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #94a3b8;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 17px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <img src="/static/account-banner.png.jpg" class="account-banner"  alt="study desk">
+
+    <div class="account-card">
+
+        <h1>Create Your FocusShield Account</h1>
+
+        <p>Set up your personal focus goals.</p>
+
+        <form method="POST" action="/account">
+
+            <input type="text"
+                   name="name"
+                   placeholder="Your name or nickname"
+                   required>
+
+            <input type="text"
+                   name="goal"
+                   placeholder="What is your main goal?"
+                   required>
+
+            <input type="number"
+                   name="daily_goal"
+                   placeholder="Daily focus goal (minutes)"
+                   min="1"
+                   required>
+
+            <input type="text"
+                   name="reminder"
+                   placeholder="Your personal reminder"
+                   required>
+
+            <button type="submit">
+                Create Account
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

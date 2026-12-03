@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Focus Session - FocusShield</title>
+        <style>
+            body {
+                font-family: Arial;
+                background-color: #e0f2fe;
+                text-align: center;
+                padding-top: 60px;
+            }
+
+            .focus-card {
+                background-color: white;
+                width: 500px;
+                margin:  auto;
+                padding: 40px;
+                border-radius: 20px;
+            }
+
+            h1 {
+                font-size: 42px;
+                color: #0f172a;
+            }
+
+            p {
+                font-size: 18px;
+                color: #475569;
+            }
+
+            input {
+                padding: 12px;
+                font-size: 18px;
+                width: 180px;
+                border-radius: 8px;
+                border: 1px solid #94a3b8;
+                margin: 15ox;
+            }
+            #timer {
+                font-size: 70px;
+                color: #1d4ed8;
+                margin: 30px;
+            }
+            button { 
+                padding: 12px 22px;
+                font-size: 18px;
+                border-radius: 8px;
+                border: none;
+                background-color: #2563eb;
+                color: white;
+                margin: 5px;
+                cursor: pointer;
+            }
+            .start-btn:hover {
+                background-color: darkerblue;
+            }
+            .pause-btn:hover {
+                background-color: darkergray ;
+            }
+            .reset-btn:hover {
+                background-color: darkerred;
+            }
+            .points-display {
+                font-size: 20px;
+                font-weight: bold;
+                color: #2563eb;
+                margin-top: 20px;
+            }
+             nav {
+                margin-bottom: 30px;
+            }
+            nav a {
+                text-decoration: none;
+                color: #1d4ed8;
+                font-size: 18px;
+                margin: 0 15px;
+                transition: 0.3s;
+                font-weight: bold;
+            }
+            nav a:hover {
+                text-decoration: underline;
+            }
+            .navbar {
+    position: relative;
+    text-align: right;
+}
+
+.menu-button {
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 40px;
+    background-color: white;
+    padding: 10px;
+}
+
+.menu a {
+    display: block;
+    padding: 10px;
+    text-decoration: none;
+}
+.quit-section {
+    margin-top: 30px;
+    text-align: center;
+}
+.quit-btn {
+    background-color: #64748b;
+    padding: 10px 20px;
+    font-size: 15px;
+    border-radius: 8px;
+}
+        </style>
+    </head>
+    <script>
+        let seconds = 0;
+        let timerInterval = null;
+        let points = 0;
+        let sessionMinutes = 0;
+        let sessioncompleted = false;
+
+        function startSession() { 
+            document.getElementById("status").textContent = "Focusing...";
+
+             let minutes = document. querySelector("input") .value;
+                if (minutes === "" || minutes <=0) {
+                    document.getElementById("status").textContent = "Please enter a valid number of minutes.";
+                    return;
+                }
+                if (seconds === 0) {
+                    sessionMinutes = minutes;
+                    sessioncompleted = false;
+                    seconds = minutes * 60;
+            }
+                clearInterval(timerInterval);
+                timerInterval = setInterval(countdown, 1000);
+                countdown();
+        } 
+
+            function countdown() {
+                let mins = Math.floor(seconds / 60);
+                let secs = seconds % 60;
+
+                document.getElementById("timer").textContent = mins + ":" + (secs < 10 ? "0" : "") + secs;
+                if (seconds > 0) {
+                    seconds--;
+                } else {
+                    if (sessioncompleted) {
+                        return;
+                    }
+                    
+                    sessioncompleted = true;
+
+                    clearInterval(timerInterval);
+
+                    points += 10;
+
+                    document.getElementById("timer").textContent = "Time's up!";
+                    
+                    document.getElementById("status").textContent = "🎉Great job! you earned 10 points.";
+
+                    document.getElementById("points").textContent = points;
+
+                    fetch("/save_session?minutes=" + sessionMinutes + "&points=10") . then(response=> {
+                        if (!response.ok) {
+                            throw new Error("Could not save session");
+                        }
+                        return response.text();
+                    })
+                    .then(data => {
+                        document.getElementById("status"). textcontent = "🎉 Great job! Your session was saved!";
+                    })
+                    .catch(error => {
+                        document.getElementById("status"). textcontent = "❌Session finished, but it could not be saved. ";
+                        consule.error(error);
+                    });
+                }
+            }
+
+            function pauseSession() {
+                clearInterval(timerInterval);
+            document.getElementById("status").textContent = "Paused.";
+            }
+
+            function resetSession() {
+                clearInterval(timerInterval);
+                seconds = 0;
+                sessioncompleted = false;
+                document.getElementById("timer").textContent = "00:00";
+                document.getElementById("status").textContent = "Ready to focus.";
+            }
+
+            function quitSession() {
+                if (confirm("Are you sure you want to quit your focus session?"))
+            {
+                return;
+            }
+
+                clearInterval(timeInterval);
+
+                fetch("/ daily_minutes")
+                    .then(response => response .json())
+                    .then(data => {
+
+                        let dailyGoal = 60;
+                        let minutes = data.minutes;
+
+                        if(minutes>= dailyGoal) {
+                    
+
+                document.getElementById("status") . textcontent = "🎉Congratulations! You reached your goal for today. Bye!";
+                        } else {
+                document.getElementById("status") .textcontent = "💙Don't give up! You have focused for " + minutes +"of"+ dailyGoal + "minutes today.Your goal is still waiting for you .";
+                        }
+                        
+
+                     seconds = 0;
+
+                document.getElementById("timer") . textcontent = "00:00";
+            });
+            }
+
+            function toggleMenu() {
+               const menu = document.getElementById("menu");
+
+               if (menu.style.display === "block") {
+                   menu.style.display = "none";
+               } else {
+                   menu.style.display = "block";
+               }
+            }
+        
+    </script>
+    <body>
+     <nav class="navbar">
+         <button class="menu-button" onclick="toggleMenu()">☰</button>
+
+         <div id="menu" class="menu">
+             <a href="/">Home</a>
+             <a href="/focus">Focus</a>
+             <a href="/sessions">Progress</a>
+             <a href="/account">Account</a>
+         </div>
+     </nav>
+            
+     <main class="focus-card">
+        <h1>Focus Session</h1>
+        <p>Ready To focus?  Let's get started. </p>
+        <h2>set up your focus session</h2>
+        <p>choose how long you want to study.</p>
+        <input type="number" placeholder="Enter  minutes">
+        <br><br>
+        <button class="start-btn" onclick="startSession()">Start Session</button>
+        <button class="pause-btn" onclick="pauseSession()">Pause Session</button>
+        <button class="reset-btn" onclick="resetSession()">Reset Session</button>
+        <div id="timer">00:00</div>
+        <p id= "status"> Ready to FOCUS.</p>
+        <P class="points-display">Points: <span id="points">0</span></P>
+     </main>
+     <div class="quit-section">
+        <button class="quit-btn" onclick="quitSession()">Quit Focus Session</button>
+     </div>
+    </body>
+</html>
